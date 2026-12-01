@@ -6,7 +6,7 @@
 - Downloads with Windows' own curl.exe (Windows 10 1803+), so the .exe doesn't need to
   bundle OpenSSL. Unpacks with Windows' own tar.exe (.7z on Windows 11), falling back to
   the larger .zip (Python's zipfile) where tar can't read 7z.
-- Installs into <app folder>/ffmpeg/ (or %LOCALAPPDATA%/ERHPTimeline/ffmpeg if the app
+- Installs into <app folder>/ffmpeg/ (or %LOCALAPPDATA%/ERFightTimeline/ffmpeg if the app
   folder is read-only). Nothing system-wide changes.
 """
 import hashlib
@@ -151,7 +151,7 @@ def install(progress=None, should_stop=None, sources=None, dest_dir=None, check_
             with open(os.path.join(dest_dir, "ABOUT_FFMPEG.txt"), "w", encoding="utf-8") as fh:
                 fh.write(f"FFmpeg {VERSION} essentials build by Gyan Doshi, downloaded from\n{src['url']}\n"
                          f"SHA-256 {src['sha256']} (verified)\nSource code: https://github.com/FFmpeg/FFmpeg\n"
-                         "Licence: see LICENSE.txt. ER HP Timeline only runs it as a separate program.\n")
+                         "Licence: see LICENSE.txt. ER Fight Timeline only runs it as a separate program.\n")
             if check_runs:
                 r = subprocess.run([target, "-version"], capture_output=True, creationflags=_NO_WINDOW)
                 if r.returncode != 0:

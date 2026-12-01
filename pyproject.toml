@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "er-hp-timeline"
+name = "er-fight-timeline"
 version = "2.0.0"
 description = "Offline HP-bar timeline and tank metrics for Eternal Return clips (pixel colour, no AI)"
 readme = "README.txt"

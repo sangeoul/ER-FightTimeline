@@ -1,4 +1,4 @@
-# ER HP Timeline — handoff for Claude Code
+# ER Fight Timeline — handoff for Claude Code
 
 ## What this project is
 An **offline, no-AI** tool that reads Eternal Return (ER) gameplay clips and measures team HP over time by pixel colour, to give a **tank player** objective feedback. Tank mistakes rarely cause instant deaths; they show up as "my carry died first while I was healthy". This tool turns that into numbers.

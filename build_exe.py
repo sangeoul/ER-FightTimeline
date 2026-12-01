@@ -1,4 +1,4 @@
-"""Build a portable Windows release:  dist/ERHPTimeline-<version>-win64.zip
+"""Build a portable Windows release:  dist/ERFightTimeline-<version>-win64.zip
 
     python build_exe.py                      # bundles the ffmpeg.exe found on PATH
     python build_exe.py --ffmpeg C:\\path\\to\\ffmpeg.exe
@@ -6,8 +6,8 @@
 
 Needs: pip install pyinstaller numpy
 Output folder layout (what users unzip):
-    ERHPTimeline/
-      ERHPTimeline.exe      double-click = GUI; drop clips on it = CLI reports
+    ERFightTimeline/
+      ERFightTimeline.exe      double-click = GUI; drop clips on it = CLI reports
       _internal/            Python runtime + numpy + web UI (don't touch)
       ffmpeg/ffmpeg.exe     bundled ffmpeg (separate program, its own licence)
       README.txt
@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-NAME = "ERHPTimeline"
+NAME = "ERFightTimeline"
 # Not used at runtime; leaving them out keeps the download small.
 #  numpy: test-only. ssl/_hashlib: pull in OpenSSL (7 MB); urllib/http only talk plain http to 127.0.0.1.
 EXCLUDE = ["tkinter", "pytest", "numpy", "ssl", "_ssl", "_hashlib", "lzma", "_lzma", "bz2", "_bz2",
@@ -70,7 +70,7 @@ def main():
             fh.write("ffmpeg.exe is FFmpeg (https://ffmpeg.org), a separate program used to decode video.\n"
                      "It is distributed under its own licence (see LICENSE.txt; GPL for 'full'/'essentials' builds).\n"
                      "Source code: https://github.com/FFmpeg/FFmpeg  Windows builds: https://www.gyan.dev/ffmpeg/builds/\n"
-                     "ER HP Timeline only runs it as an external process.\n")
+                     "ER Fight Timeline only runs it as an external process.\n")
 
     zip_base = os.path.join(dist, f"{NAME}-{__version__}-win64" + ("" if ffmpeg else "-lite"))
     print("Zipping ...")

@@ -1,4 +1,4 @@
-ER HP Timeline — offline, no AI, no tokens
+ER Fight Timeline — offline, no AI, no tokens
 ==========================================
 
 What it does
@@ -10,8 +10,8 @@ What it does
   while you were at 50%+ HP, average fight start -> first teammate death).
 
 Easiest: the Windows download (no Python needed)
-  ERHPTimeline-<version>-win64-lite.zip  (about 7 MB) - recommended
-  Unzip anywhere, double-click ERHPTimeline.exe (opens the GUI in your browser),
+  ERFightTimeline-<version>-win64-lite.zip  (about 7 MB) - recommended
+  Unzip anywhere, double-click ERFightTimeline.exe (opens the GUI in your browser),
   or drag clips onto it for the HTML/CSV reports.
   The tool needs ffmpeg (a free program that reads video files). If it isn't on
   your PC, the page shows a "Download ffmpeg" button: a one-time ~37 MB download
@@ -122,7 +122,7 @@ Developers
     python build_exe.py --no-ffmpeg     (lite zip, the one to publish)
     python build_exe.py                 (also bundles the ffmpeg.exe on PATH)
   The pinned ffmpeg download (version, URLs, SHA-256) is in erhp\ffmpeg_setup.py.
-  Output: dist\ERHPTimeline-<version>-win64[-lite].zip
+  Output: dist\ERFightTimeline-<version>-win64[-lite].zip
   Ground-truth tests use clips in test_clips\ (Lenox1.mp4, Estelle1-3.mp4) and
   are skipped if those files or ffmpeg are missing.
   Layout: erhp\core.py (measurement + metrics), erhp\config.py (HUD config),

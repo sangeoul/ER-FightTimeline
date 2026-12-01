@@ -1,4 +1,4 @@
-/* ER HP Timeline GUI - vanilla JS, no external assets. */
+/* ER Fight Timeline GUI - vanilla JS, no external assets. */
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);

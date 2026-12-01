@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-ER HP Timeline - offline, no AI.
+ER Fight Timeline - offline, no AI.
 Reads your team's HP bars from an Eternal Return clip by pixel colour and writes:
   <clip>_hp.csv    HP % per frame for you + 2 teammates
   <clip>_hp.html   chart + tank metrics (open in any browser, works offline)
 
-Needs: Python 3.8+, numpy (pip install numpy), ffmpeg on PATH.
+Needs: Python 3.8+ and ffmpeg on PATH (no Python packages).
 
 Usage:
   python er_hp_timeline.py                         # no clips -> local web GUI

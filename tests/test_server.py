@@ -30,7 +30,7 @@ def req(srv, method, path, body=None, headers=None):
 
 def test_index_and_static(srv):
     code, body = req(srv, "GET", "/")
-    assert code == 200 and b"ER HP Timeline" in body
+    assert code == 200 and b"ER Fight Timeline" in body
     assert req(srv, "GET", "/static/app.js")[0] == 200
     assert req(srv, "GET", "/static/..%2Fserver.py")[0] == 404
 

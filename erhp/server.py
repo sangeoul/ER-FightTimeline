@@ -601,7 +601,7 @@ def serve(host="127.0.0.1", port=8765, open_browser=True, config_path=None):
         except OSError:
             if host in LOCAL_HOSTS and _already_running(host, p):
                 url = f"http://127.0.0.1:{p}/"
-                print("ER HP Timeline is already running at", url, "- opening it.")
+                print("ER Fight Timeline is already running at", url, "- opening it.")
                 if open_browser:
                     webbrowser.open(url)
                 return 0
@@ -609,7 +609,7 @@ def serve(host="127.0.0.1", port=8765, open_browser=True, config_path=None):
         print(f"Could not open a port between {port} and {port + 9}.")
         return 1
     url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{srv.server_address[1]}/"
-    print("ER HP Timeline GUI running at", url)
+    print("ER Fight Timeline GUI running at", url)
     if host not in LOCAL_HOSTS:
         print("WARNING: listening on", host, "- anyone on your network can use it (no login).")
     if shutil.which("ffmpeg") is None:

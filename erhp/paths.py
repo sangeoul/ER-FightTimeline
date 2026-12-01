@@ -2,7 +2,7 @@
 
 APP_DIR   folder of the .exe (frozen) or the project root (source)
 USER_DIR  where hud_config.json and data/ go: APP_DIR if writable (portable zip),
-          else %LOCALAPPDATA%\\ERHPTimeline (e.g. installed under Program Files)
+          else %LOCALAPPDATA%\\ERFightTimeline (e.g. installed under Program Files)
 """
 import os
 import sys
@@ -30,7 +30,7 @@ def _user_dir():
     if not FROZEN or _writable(APP_DIR):
         return APP_DIR
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    d = os.path.join(base, "ERHPTimeline")
+    d = os.path.join(base, "ERFightTimeline")
     os.makedirs(d, exist_ok=True)
     return d
 
