@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER HP Timeline</title>
+<script>try{var t=localStorage.getItem("erhp.theme");if(t==='"light"'||t==='"dark"')document.documentElement.dataset.theme=JSON.parse(t);}catch(e){}</script>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">ER HP Timeline <span id="version" class="muted"></span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="clips" class="active">Clips</button>
+    <button role="tab" data-view="calib">Calibrate</button>
+  </nav>
+  <button id="theme" class="btn theme-btn" title="Theme" aria-label="Theme">Auto</button>
+</header>
+<div id="banner" class="banner" hidden></div>
+<section id="ff" class="ff" hidden>
+  <div class="ff-text">
+    <strong>One more step: ffmpeg</strong>
+    <span id="ff-msg">This tool needs <b>ffmpeg</b>, a free program that reads video files. It isn't installed on this PC yet.</span>
+    <span class="muted small" id="ff-detail"></span>
+  </div>
+  <div class="ff-act">
+    <button id="ff-go" class="btn primary">Download ffmpeg</button>
+    <span class="bar ff-bar" id="ff-bar" hidden><i></i></span>
+  </div>
+</section>
+
+<main id="view-clips" class="view">
+  <section class="left">
+    <label id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept="video/*,.mkv,.flv,.ts" multiple hidden>
+      <strong>Drop clips here</strong><span class="muted">or click to choose files</span>
+    </label>
+    <div class="opts">
+      <label>FPS <select id="fps"><option>8</option><option>10</option><option selected>15</option><option>30</option></select></label>
+      <label class="grow">Names <input id="names" placeholder="You, Teammate 1, Teammate 2"></label>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h3>Session summary</h3><span class="muted" id="sum-scope"></span></div>
+      <div id="summary" class="tiles"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h3>Clips</h3><span class="muted small">tick to include in summary</span></div>
+      <ul id="jobs" class="jobs"></ul>
+      <div class="storage">
+        <span id="storage" class="muted small"></span>
+        <span class="actions">
+          <a id="fights-csv" class="btn small-btn" href="/api/fights.csv" download title="One row per clip: auto metrics + your fight log">fights.csv</a>
+          <button id="drop-videos" class="btn small-btn" title="Delete the stored video copies but keep charts and metrics">Free space</button>
+          <button id="delete-all" class="btn small-btn danger">Delete all</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div id="empty" class="empty muted">Drop a clip to get started. Select a finished clip to see its timeline.</div>
+    <div id="detail" hidden>
+      <div class="detail-h">
+        <h2 id="d-title"></h2>
+        <div class="actions">
+          <a id="d-fightcsv" class="btn" download title="This clip's row of fights.csv">Fight CSV</a>
+          <a id="d-csv" class="btn" download title="HP per frame">HP CSV</a>
+          <a id="d-report" class="btn" download>HTML report</a>
+          <button id="d-rerun" class="btn">Re-analyse</button>
+          <button id="d-dropvideo" class="btn" title="Delete the stored video copy, keep the chart and metrics">Remove video</button>
+          <button id="d-delete" class="btn danger">Delete</button>
+        </div>
+      </div>
+      <div id="d-flag" class="flag" hidden></div>
+      <div id="d-status" class="muted"></div>
+      <div id="d-names" class="names"></div>
+      <div id="d-fight" class="fight-log" hidden>
+        <div class="fight-h"><h3>Fight log</h3><span id="f-saved" class="muted small"></span></div>
+        <div class="fight-grid">
+          <label>My character<input id="f-my_char" list="char-list" placeholder="e.g. Lenox" autocomplete="off"></label>
+          <label>Build<select id="f-build"></select></label>
+          <label>Engaged by<select id="f-engaged_by"></select></label>
+          <label>Result<select id="f-result"></select></label>
+          <label>Enemies killed<select id="f-enemies_killed"></select></label>
+          <label class="wide">Notes<input id="f-notes" maxlength="200" placeholder="optional, one line"></label>
+        </div>
+        <datalist id="char-list"></datalist>
+      </div>
+      <div class="chart-wrap"><svg id="chart" role="img" aria-label="HP over time"></svg><div id="tip" class="tip" hidden></div></div>
+      <div id="legend" class="legend"></div>
+      <video id="video" controls preload="metadata"></video>
+      <p id="novideo" class="muted small" hidden>Video copy removed to save space. Chart and metrics are kept; re-upload the clip to watch it or re-analyse.</p>
+      <table id="metrics" class="metrics"></table>
+    </div>
+  </section>
+</main>
+
+<main id="view-calib" class="view" hidden>
+  <section class="calib-main">
+    <div class="opts">
+      <label>Clip <select id="c-job"></select></label>
+      <label class="grow">Time <input id="c-t" type="range" min="0" max="10" step="0.1" value="1"></label>
+      <span id="c-tval" class="mono">1.0s</span>
+      <button id="c-measure" class="btn">Measure this frame</button>
+    </div>
+    <div class="canvas-wrap"><canvas id="c-canvas" width="1280" height="720"></canvas></div>
+    <p class="muted small">Drag a box to move it. Red = HP bars (only the listed rows are read), yellow = your portrait (downed detection), cyan = character portraits shown on the chart. Coordinates are for a 16:9 game at 1280&times;720; for other aspect ratios the boxes follow the HUD automatically (your bar from the bottom centre, teammates from the bottom-right corner).</p>
+  </section>
+  <section class="calib-side">
+    <div class="panel">
+      <div class="panel-h"><h3>HUD boxes</h3></div>
+      <div id="c-form"></div>
+      <div id="c-readout" class="readout"></div>
+      <div class="actions">
+        <button id="c-save" class="btn primary">Save config</button>
+        <button id="c-revert" class="btn">Revert</button>
+        <button id="c-default" class="btn">Defaults</button>
+      </div>
+      <p id="c-msg" class="small"></p>
+      <p class="muted small">Saved to hud_config.json. Re-analyse clips afterwards to apply.</p>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

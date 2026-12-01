@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "er-hp-timeline"
+version = "2.0.0"
+description = "Offline HP-bar timeline and tank metrics for Eternal Return clips (pixel colour, no AI)"
+readme = "README.txt"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+dependencies = []  # stdlib only; ffmpeg must be on PATH (or bundled next to the .exe)
+
+[project.optional-dependencies]
+test = ["pytest", "numpy"]  # numpy only draws synthetic test frames
+
+[project.scripts]
+erhp = "erhp.cli:main"
+
+[tool.setuptools]
+packages = ["erhp"]
+
+[tool.setuptools.package-data]
+erhp = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

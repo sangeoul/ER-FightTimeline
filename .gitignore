@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+data/
+ffmpeg/
+test_clips/
+hud_config.json
+*_hp.csv
+*_hp.html
+*_calib.png
+*_fight.csv
+fights.csv
+.claude/
+*.egg-info/
+build/
+dist/
+*.spec
+.pytest_cache/
