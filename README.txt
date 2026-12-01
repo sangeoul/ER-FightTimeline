@@ -12,19 +12,20 @@ What it does
 Download (Windows 10/11, nothing to install)
   ERFightTimeline-<version>-win64.zip  (about 12 MB) from the GitHub Releases page.
   1. Unzip it anywhere.
-  2. Double-click "Start ER Fight Timeline.bat". The tool opens in your browser.
+  2. Double-click "ER Fight Timeline.exe". The tool opens in your browser.
      (Or drag clips onto it to get the HTML/CSV reports.)
-  It includes the official portable Python from python.org, whose files are
-  signed by the Python Software Foundation, so Windows 11 Smart App Control
-  lets it run. You don't need to install Python.
+  It runs on the official portable Python from python.org; every program file
+  is signed by the Python Software Foundation, so Windows 11 Smart App Control
+  lets it run. "ER Fight Timeline.exe" is python.org's python.exe, renamed
+  (the signature stays valid). You don't need to install Python.
   The tool also needs ffmpeg (a free program that reads video files). If it
   isn't on your PC, the page shows a "Download ffmpeg" button: a one-time
   ~37 MB download of ffmpeg 9.1 from its official release page
   (github.com/GyanD/codexffmpeg), checked against a built-in SHA-256
-  fingerprint and stored in an ffmpeg folder next to the .bat. Nothing
+  fingerprint and stored in an ffmpeg folder next to the .exe. Nothing
   downloads unless you click; after that it works fully offline.
   Or install it yourself:  winget install Gyan.FFmpeg
-  Results are stored in a data folder next to the .bat.
+  Results are stored in a data folder next to the .exe.
 
 From source (Windows, with your own Python)
   1. Install Python 3.8+ from python.org (tick "Add Python to PATH"),
@@ -34,7 +35,7 @@ From source (Windows, with your own Python)
   No Python packages are needed to run it.
 
 Web GUI
-  Release zip: double-click "Start ER Fight Timeline.bat".
+  Release zip: double-click "ER Fight Timeline.exe".
   From source: double-click run_gui.bat   (or: python er_hp_timeline.py --gui)
   Your browser opens at http://127.0.0.1:8765/ . Everything runs on your PC;
   nothing is sent anywhere. Close the console window to stop it.
@@ -127,7 +128,8 @@ Developers
     python build_portable.py   -> dist\ERFightTimeline-<version>-win64.zip
   It downloads the pinned python.org embeddable Python once (version + SHA-256
   at the top of build_portable.py), adds the tool's source and the launcher
-  (packaging\Start ER Fight Timeline.bat), and smoke-tests the import.
+  (python.exe renamed to "ER Fight Timeline.exe" + packaging\sitecustomize.py, which
+  starts the tool under that name; see erhp\launcher.py) and smoke-tests it.
   build_exe.py makes a single PyInstaller .exe instead; Windows 11 Smart App
   Control blocks unsigned .exe files, so only use it with a code-signing
   certificate (pip install pyinstaller; --no-ffmpeg for a lite zip).

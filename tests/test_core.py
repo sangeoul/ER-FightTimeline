@@ -177,6 +177,14 @@ def test_hud_warning():
     assert s["clips"] == 1 and s["skipped_hud_warning"] == 1
 
 
+def test_launcher_only_triggers_for_release_exe(monkeypatch):
+    from erhp import launcher
+    monkeypatch.setattr("sys.executable", r"C:\x\ER Fight Timeline.exe")
+    assert launcher.wanted()
+    monkeypatch.setattr("sys.executable", r"C:\Python315\python.exe")
+    assert not launcher.wanted()
+
+
 def test_config_validation(tmp_path):
     p = tmp_path / "hud.json"
     saved = config.save(config.default(), str(p))
