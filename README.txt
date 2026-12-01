@@ -9,28 +9,33 @@ What it does
   plus a session summary across many clips (how often a teammate died first
   while you were at 50%+ HP, average fight start -> first teammate death).
 
-Easiest: the Windows download (no Python needed)
-  ERFightTimeline-<version>-win64-lite.zip  (about 7 MB) - recommended
-  Unzip anywhere, double-click ERFightTimeline.exe (opens the GUI in your browser),
-  or drag clips onto it for the HTML/CSV reports.
-  The tool needs ffmpeg (a free program that reads video files). If it isn't on
-  your PC, the page shows a "Download ffmpeg" button: a one-time ~37 MB download
-  of ffmpeg 9.1 from its official release page (github.com/GyanD/codexffmpeg),
-  checked against a built-in SHA-256 fingerprint and stored in an ffmpeg folder
-  next to the .exe. Nothing downloads unless you click. After that it works
-  fully offline. Or install it yourself:  winget install Gyan.FFmpeg Results are stored in a data
-  folder next to the .exe. Windows SmartScreen may warn the first time because
-  the .exe isn't code-signed: "More info" -> "Run anyway".
+Download (Windows 10/11, nothing to install)
+  ERFightTimeline-<version>-win64.zip  (about 12 MB) from the GitHub Releases page.
+  1. Unzip it anywhere.
+  2. Double-click "Start ER Fight Timeline.bat". The tool opens in your browser.
+     (Or drag clips onto it to get the HTML/CSV reports.)
+  It includes the official portable Python from python.org, whose files are
+  signed by the Python Software Foundation, so Windows 11 Smart App Control
+  lets it run. You don't need to install Python.
+  The tool also needs ffmpeg (a free program that reads video files). If it
+  isn't on your PC, the page shows a "Download ffmpeg" button: a one-time
+  ~37 MB download of ffmpeg 9.1 from its official release page
+  (github.com/GyanD/codexffmpeg), checked against a built-in SHA-256
+  fingerprint and stored in an ffmpeg folder next to the .bat. Nothing
+  downloads unless you click; after that it works fully offline.
+  Or install it yourself:  winget install Gyan.FFmpeg
+  Results are stored in a data folder next to the .bat.
 
-From source (Windows)
+From source (Windows, with your own Python)
   1. Install Python 3.8+ from python.org (tick "Add Python to PATH"),
      or:  winget install Python.Python.3.12
   2. Install ffmpeg:        winget install Gyan.FFmpeg
   Then open a NEW Command Prompt so the PATH changes apply.
   No Python packages are needed to run it.
 
-Web GUI (recommended)
-  Double-click run_gui.bat   (or: python er_hp_timeline.py --gui)
+Web GUI
+  Release zip: double-click "Start ER Fight Timeline.bat".
+  From source: double-click run_gui.bat   (or: python er_hp_timeline.py --gui)
   Your browser opens at http://127.0.0.1:8765/ . Everything runs on your PC;
   nothing is sent anywhere. Close the console window to stop it.
 
@@ -118,11 +123,15 @@ Known limits
 
 Developers
   pip install -e .[test]   then   pytest      (numpy is used by the tests only)
-  Build the Windows release:  pip install pyinstaller  then
-    python build_exe.py --no-ffmpeg     (lite zip, the one to publish)
-    python build_exe.py                 (also bundles the ffmpeg.exe on PATH)
+  Build the Windows release (the one to publish):
+    python build_portable.py   -> dist\ERFightTimeline-<version>-win64.zip
+  It downloads the pinned python.org embeddable Python once (version + SHA-256
+  at the top of build_portable.py), adds the tool's source and the launcher
+  (packaging\Start ER Fight Timeline.bat), and smoke-tests the import.
+  build_exe.py makes a single PyInstaller .exe instead; Windows 11 Smart App
+  Control blocks unsigned .exe files, so only use it with a code-signing
+  certificate (pip install pyinstaller; --no-ffmpeg for a lite zip).
   The pinned ffmpeg download (version, URLs, SHA-256) is in erhp\ffmpeg_setup.py.
-  Output: dist\ERFightTimeline-<version>-win64[-lite].zip
   Ground-truth tests use clips in test_clips\ (Lenox1.mp4, Estelle1-3.mp4) and
   are skipped if those files or ffmpeg are missing.
   Layout: erhp\core.py (measurement + metrics), erhp\config.py (HUD config),
