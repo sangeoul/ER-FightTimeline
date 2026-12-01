@@ -57,6 +57,7 @@ def main():
     subprocess.run(cmd, check=True, cwd=ROOT)
 
     shutil.copy(os.path.join(ROOT, "README.txt"), os.path.join(app, "README.txt"))
+    shutil.copy(os.path.join(ROOT, "LICENSE"), os.path.join(app, "LICENSE.txt"))
     if ffmpeg:
         fdir = os.path.join(app, "ffmpeg")
         os.makedirs(fdir, exist_ok=True)
