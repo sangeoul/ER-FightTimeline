@@ -83,6 +83,20 @@ def test_dark_bar_olive_edge_is_hp():
     assert abs(fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) - (0.50 + 8 / 179)) < 0.01
 
 
+@pytest.mark.parametrize("where", [0.0, 0.05, 0.35, 0.60])
+def test_dark_bar_mouse_cursor(where):
+    """The mouse cursor over my bar (white body + grey edge, ~15 px) must not cut the fill short
+    (Eleven1: 99.4% read as 3.9% at 38.87s, 66.5% as 35.2% at 64.27s)."""
+    f = frame_with(hp_me=0.70)
+    b = CFG["bars"][0]
+    a = b["x0"] + int(round((b["x1"] - b["x0"] + 1) * where))
+    for y in b["rows"]:
+        f[y, a] = (157, 164, 160)
+        f[y, a + 1:a + 14] = (235, 242, 238)
+        f[y, a + 14] = (107, 118, 98)
+    assert abs(fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) - 0.70) < 0.01
+
+
 def test_covered_bars_read_none_but_empty_reads_zero():
     """KILL flash / pop-up over a bar -> None (unknown), real empty bar -> 0."""
     b = CFG["bars"][2]

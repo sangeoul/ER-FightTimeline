@@ -190,6 +190,15 @@ def test_lenox2_overlays():
     assert at(rows, 137.0, 3) > 10  # KILL flash on mate2 at 136.5-138: keep last value, not 0
 
 
+def test_eleven1_mouse_cursor():
+    """Mouse cursor over my bar for one frame each at 38.87s and 64.27s (user: HP didn't drop)."""
+    rows, m = run("Eleven1.mp4", 15)
+    assert at(rows, 38.867, 1) > 95
+    assert at(rows, 64.267, 1) == pytest.approx(2796 / 4175 * 100, abs=2)
+    assert m["my_min"] > 45
+    assert death(m, 0) is None
+
+
 def test_estelle2():
     rows, m = run("Estelle2.mp4", 15)
     assert death(m, 0) == pytest.approx(13.0, abs=0.5)

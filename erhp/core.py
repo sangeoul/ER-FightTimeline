@@ -89,7 +89,8 @@ def fill(frame, x0, x1, rows, mode, dark_max=30):
     #  - buff icons over the bar's left end (Lenox2): the run may start a few px in;
     #  - the dark-green trail of recently lost HP (Lenox2, r < ~0.5 g) right after the fill:
     #    it breaks the run, so it isn't counted as HP;
-    #  - a dim olive fill edge (Lenox1, r > ~0.6 g) that IS HP.
+    #  - a dim olive fill edge (Lenox1, r > ~0.6 g) that IS HP;
+    #  - the mouse cursor over the bar (Eleven1): white/grey pixels are skipped, not a stop.
     vals = []
     start_zone = max(4, n // 7)
     for y in rows:
@@ -98,7 +99,13 @@ def fill(frame, x0, x1, rows, mode, dark_max=30):
         fillp = [_my_fill(*p) for p in px]
         if sum(1 for i in range(n) if fillp[i] or max(px[i]) < TRACK_MAX) < DARK_ROW_VALID * n:
             continue  # this row is covered (flash, pop-up)
-        first = next((i for i in range(start_zone) if fillp[i]), None)
+        first = None
+        for i in range(n):
+            if fillp[i]:
+                first = i
+                break
+            if i >= start_zone and not _neutral(*px[i]):
+                break
         if first is None:
             vals.append(0.0)
             continue
@@ -106,6 +113,8 @@ def fill(frame, x0, x1, rows, mode, dark_max=30):
         for i in range(first, n):
             if fillp[i]:
                 end, gap = i, 0
+            elif _neutral(*px[i]):
+                continue  # mouse cursor / white flash on the bar: unknown, neither fill nor end
             else:
                 gap += 1
                 if gap > 2:
@@ -118,6 +127,12 @@ def _my_fill(r, g, b):
     """Pixel of my HP bar's fill: bright green / yellow-green, or the dim olive edge.
     Not the dark-green 'recent damage' trail (r < 0.55 g and g < 100), not the dark track."""
     return (g >= 100 and g > b + 40) or (g >= 60 and r >= 0.55 * g and g > b + 20)
+
+
+def _neutral(r, g, b):
+    """Light, unsaturated pixel: the mouse cursor (white body, grey anti-aliased edge) or a
+    white flash. Never part of the fill, the dark track or the dark-green damage trail."""
+    return min(r, g, b) >= 90 and max(r, g, b) - min(r, g, b) <= 45
 
 
 def portrait_red(frame, portrait):
