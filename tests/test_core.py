@@ -55,6 +55,49 @@ def test_dark_bar_zero_when_left_end_not_green():
     assert fill(frame_with(hp_me=0.0), b["x0"], b["x1"], b["rows"], b["mode"]) == 0.0
 
 
+def test_dark_bar_icon_over_left_end():
+    """A buff icon over the first pixels of the top row must not zero my bar (Lenox2)."""
+    f = frame_with(hp_me=0.20)
+    b = CFG["bars"][0]
+    f[b["rows"][0], b["x0"]:b["x0"] + 5] = (150, 120, 200)  # purple-ish icon pixels
+    assert abs(fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) - 0.20) < 0.01
+
+
+def test_dark_bar_ignores_damage_trail():
+    """Dark-green 'recently lost HP' trail after the fill is not HP (Lenox2: 20% shown, trail to 30%)."""
+    f = frame_with(hp_me=0.20)
+    b = CFG["bars"][0]
+    a = b["x0"] + int(round((b["x1"] - b["x0"] + 1) * 0.20))
+    for y in range(b["rows"][0], b["rows"][-1] + 1):
+        f[y, a:a + 18] = (42, 87, 18)
+    assert abs(fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) - 0.20) < 0.01
+
+
+def test_dark_bar_olive_edge_is_hp():
+    """Dim olive pixels at the fill edge are still HP (Lenox1)."""
+    f = frame_with(hp_me=0.50)
+    b = CFG["bars"][0]
+    a = b["x0"] + int(round((b["x1"] - b["x0"] + 1) * 0.50))
+    for y in range(b["rows"][0], b["rows"][-1] + 1):
+        f[y, a:a + 8] = (74, 97, 40)
+    assert abs(fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) - (0.50 + 8 / 179)) < 0.01
+
+
+def test_covered_bars_read_none_but_empty_reads_zero():
+    """KILL flash / pop-up over a bar -> None (unknown), real empty bar -> 0."""
+    b = CFG["bars"][2]
+    f = frame_with(hp2=0.5)
+    for y in range(b["rows"][0], b["rows"][-1] + 1):
+        f[y, b["x0"]:b["x1"] + 1] = (120, 185, 224)  # KILL flash colour
+    assert fill(f, b["x0"], b["x1"], b["rows"], b["mode"]) is None
+    assert fill(frame_with(hp2=0.0), b["x0"], b["x1"], b["rows"], b["mode"]) == 0.0
+    me = CFG["bars"][0]
+    g = frame_with(hp_me=0.5)
+    for y in me["rows"]:
+        g[y, me["x0"]:me["x1"] + 1] = (130, 220, 230)
+    assert fill(g, me["x0"], me["x1"], me["rows"], me["mode"]) is None
+
+
 @pytest.mark.parametrize("frac", [1.0, 0.5, 0.0])
 def test_green_bar_fill(frac):
     b = CFG["bars"][1]

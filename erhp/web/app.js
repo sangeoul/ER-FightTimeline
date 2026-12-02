@@ -646,7 +646,7 @@ $("#c-measure").addEventListener("click", async () => {
   try {
     const r = await api("/api/measure", { method: "POST", json: { id, t: Number($("#c-t").value), config: state.draft } });
     const n = state.draft.names;
-    out.innerHTML = r.hp.map((v, k) => `<div><span style="color:${SERIES[k]}">■</span> ${esc(n[k])}: <b>${v}%</b></div>`).join("") +
+    out.innerHTML = r.hp.map((v, k) => `<div><span style="color:${SERIES[k]}">■</span> ${esc(n[k])}: <b>${v === null ? "hidden (covered)" : v + "%"}</b></div>`).join("") +
       `<div class="muted">Portrait R−G: ${r.portrait_red}</div>`;
   } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
 });

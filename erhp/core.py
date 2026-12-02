@@ -54,31 +54,70 @@ def _green(r, g, b):
     return g > 100 and g > r + 40 and g > b + 40
 
 
+TRACK_MAX = 50        # the empty part of an HP bar is near-black (dead teammate: 99% of pixels < 50)
+GREEN_BAR_VALID = 0.5  # teammate bar: green + dark track must cover this much, else hidden.
+# Measured: alive ~0.96, just died (reddish empty track) 0.69, KILL flash 0.00-0.03, pop-up 0.03.
+DARK_ROW_VALID = 0.6   # my bar, per edge row (leaves room for the grey damage trail and small icons)
+
+
 def fill(frame, x0, x1, rows, mode, dark_max=30):
-    """Fraction 0..1 of an HP bar that is filled, read from one Frame."""
+    """Fraction 0..1 of an HP bar that is filled, read from one Frame.
+    Returns None when the bar is covered by something (KILL flash, pop-up, effect), i.e. its
+    pixels are neither green fill nor the dark empty track: the caller keeps the last value.
+    A real empty bar is dark, so it still reads 0."""
     n = x1 - x0 + 1
     if mode == "green":
-        # rightmost column where at least half the rows are green
         segs = [frame.row(y, x0, x1) for y in range(rows[0], rows[-1] + 1)]
+        good = 0
+        for s in segs:
+            for j in range(0, 3 * n, 3):
+                r, g, b = s[j], s[j + 1], s[j + 2]
+                if _green(r, g, b) or max(r, g, b) < TRACK_MAX:
+                    good += 1
+        if good < GREEN_BAR_VALID * n * len(segs):
+            return None
+        # rightmost column where at least half the rows are green
         need = len(segs) / 2.0
         for i in range(n - 1, -1, -1):
             j = 3 * i
             if sum(1 for s in segs if _green(s[j], s[j + 1], s[j + 2])) >= need:
                 return (i + 1) / n
         return 0.0
-    # "dark": text overlay corrupts the middle rows, so read edge rows only and
-    # find where the dark empty track starts (first run of 4 dark pixels).
+    # "dark" (my bar): the HP text overlay corrupts the middle rows, so read the edge rows only.
+    # Fill = the continuous run of fill-coloured pixels from the left end (gaps <= 2 px allowed),
+    # which handles three things seen in real clips:
+    #  - buff icons over the bar's left end (Lenox2): the run may start a few px in;
+    #  - the dark-green trail of recently lost HP (Lenox2, r < ~0.5 g) right after the fill:
+    #    it breaks the run, so it isn't counted as HP;
+    #  - a dim olive fill edge (Lenox1, r > ~0.6 g) that IS HP.
     vals = []
+    start_zone = max(4, n // 7)
     for y in rows:
         s = frame.row(y, x0, x1)
-        g, b = sum(s[1:12:3]) / 4.0, sum(s[2:12:3]) / 4.0
-        if not (g > 100 and g > b + 40):
+        px = [(s[j], s[j + 1], s[j + 2]) for j in range(0, 3 * n, 3)]
+        fillp = [_my_fill(*p) for p in px]
+        if sum(1 for i in range(n) if fillp[i] or max(px[i]) < TRACK_MAX) < DARK_ROW_VALID * n:
+            continue  # this row is covered (flash, pop-up)
+        first = next((i for i in range(start_zone) if fillp[i]), None)
+        if first is None:
             vals.append(0.0)
             continue
-        dark = [max(s[3 * i], s[3 * i + 1], s[3 * i + 2]) < dark_max for i in range(n)]
-        idx = next((i for i in range(n - 3) if dark[i] and dark[i + 1] and dark[i + 2] and dark[i + 3]), n)
-        vals.append(idx / n)
-    return min(vals)
+        end, gap = first, 0
+        for i in range(first, n):
+            if fillp[i]:
+                end, gap = i, 0
+            else:
+                gap += 1
+                if gap > 2:
+                    break
+        vals.append((end + 1) / n)
+    return min(vals) if vals else None
+
+
+def _my_fill(r, g, b):
+    """Pixel of my HP bar's fill: bright green / yellow-green, or the dim olive edge.
+    Not the dark-green 'recent damage' trail (r < 0.55 g and g < 100), not the dark track."""
+    return (g >= 100 and g > b + 40) or (g >= 60 and r >= 0.55 * g and g > b + 20)
 
 
 def portrait_red(frame, portrait):
@@ -93,8 +132,11 @@ def portrait_red(frame, portrait):
 
 
 def measure_frame(frame, cfg):
-    """All bar fills (in %) + portrait redness for one frame."""
-    hp = [round(fill(frame, b["x0"], b["x1"], b["rows"], b["mode"]) * 100, 1) for b in cfg["bars"]]
+    """All bar fills (in %, or None if that bar is covered) + portrait redness for one frame."""
+    hp = []
+    for b in cfg["bars"]:
+        v = fill(frame, b["x0"], b["x1"], b["rows"], b["mode"])
+        hp.append(None if v is None else round(v * 100, 1))
     return hp, portrait_red(frame, cfg["my_portrait"])
 
 
@@ -236,8 +278,12 @@ def read_hp(path, fps, cfg, progress=None, should_stop=None, faces_out=None, geo
     step = max(1, int(fps / 2))
     face_i = int(cfg.get("face_at_s", 0.5) * fps)
     last = None  # last frame with the HUD visible (fallback for portraits)
+    held = [0.0, 0.0, 0.0]  # last reading per bar, used while a bar is covered
     for i, f in iter_frames(path, fps, geom):
         hp, red = measure_frame(f, pcfg)
+        # a covered bar (None) keeps its last reading; a KILL flash is not a death
+        hp = [held[k] if v is None else v for k, v in enumerate(hp)]
+        held = hp
         visible = any(v > 0 for v in hp)
         if visible:
             last = f

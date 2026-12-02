@@ -84,7 +84,7 @@ def test_7z_path_and_fallback_to_zip(served, tmp_path):
     tree = tmp_path / "tree_7z"
     _make_tree(tree)
     seven = www / "ff.7z"
-    r = subprocess.run(["tar", "--format", "7zip", "-cf", str(seven), "-C", str(tree), INNER], capture_output=True)
+    r = subprocess.run([fs._tool("tar.exe"), "--format", "7zip", "-cf", str(seven), "-C", str(tree), INNER], capture_output=True)
     if r.returncode != 0:
         pytest.skip("this tar can't write 7z: " + r.stderr.decode(errors="replace"))
     dest = tmp_path / "a" / "ffmpeg"

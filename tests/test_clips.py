@@ -178,6 +178,18 @@ def test_lenox1_no_false_crop():
     assert g["crop"] is None and g["size"] == [1280, 720]
 
 
+def test_lenox2_overlays():
+    """Buff icon over my bar's left end, dark-green damage trail, and KILL flashes over the
+    teammate bars. User: only mate1 died; me and mate2 survived."""
+    rows, m = run("Lenox2.mp4", 15)
+    for t, hp in ((71.5, 768 / 3824), (72.6, 773 / 3824), (75.5, 1277 / 3982), (129.5, 1405 / 3982)):
+        assert at(rows, t, 1) == pytest.approx(hp * 100, abs=2), t
+    assert death(m, 0) is None
+    assert death(m, 2) is None
+    assert death(m, 1) == pytest.approx(108.7, abs=0.5)
+    assert at(rows, 137.0, 3) > 10  # KILL flash on mate2 at 136.5-138: keep last value, not 0
+
+
 def test_estelle2():
     rows, m = run("Estelle2.mp4", 15)
     assert death(m, 0) == pytest.approx(13.0, abs=0.5)

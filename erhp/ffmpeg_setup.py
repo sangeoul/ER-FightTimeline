@@ -56,9 +56,12 @@ def download_mb():
 
 
 def _tool(name):
-    p = shutil.which(name)
+    """Windows' own curl.exe / tar.exe first (System32), so a different tar on PATH
+    (e.g. Git's GNU tar, which can't read .7z) is never picked by accident."""
     sysdir = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", name)
-    return p or (sysdir if os.path.isfile(sysdir) else None)
+    if os.name == "nt" and os.path.isfile(sysdir):
+        return sysdir
+    return shutil.which(name)
 
 
 def _tar_reads_7z():
